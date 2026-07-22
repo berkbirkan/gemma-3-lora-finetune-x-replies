@@ -568,3 +568,33 @@ Open the notebook in a Tesla T4 Google Colab runtime and run the cells in order.
 Import Unsloth before TRL/Transformers/PEFT, configure Hugging Face credentials
 through Colab Secrets or environment variables, and add target-domain inference
 and evaluation cells before treating the model as production-ready.
+
+## Turkish MMLU benchmark
+
+The fine-tuned model was evaluated with the existing Turkish MMLU benchmark
+algorithm from
+[`alibayram/yapay_zeka_turkce_mmlu_bolum_sonuclari`](https://huggingface.co/datasets/alibayram/yapay_zeka_turkce_mmlu_bolum_sonuclari/blob/main/olcum.py).
+All models received the same Turkish multiple-choice prompt, random seed (`42`),
+generation limit (`42` new tokens), answer parsing, semantic-similarity fallback,
+and scoring procedure. The run used a Hugging Face Job with one NVIDIA T4 GPU.
+
+| Model | Parameters | Correct answers | Accuracy | Test duration |
+|---|---:|---:|---:|---:|
+| `unsloth/gemma-3-1b-it` (base) | 1B | 2,680 | **43.23%** | 1,072.517 s |
+| `Qwen/Qwen2.5-1.5B-Instruct` | 1.5B | 2,485 | **40.08%** | 1,323.730 s |
+| `berkbirkan/gemma-3-lora-finetune-x-replies` | 1B | 2,411 | **38.89%** | 1,855.230 s |
+
+The reply-focused fine-tuned model scored 4.34 percentage points below its base
+model and 1.19 points below Qwen 2.5 1.5B. This result does not show that the
+fine-tuning failed at its intended social-media reply task: the training data
+targeted short Turkish X replies, whereas MMLU measures multiple-choice academic
+knowledge and reasoning. It does show that this short LoRA run did not improve
+general Turkish MMLU performance and may have traded some general benchmark
+ability for target-domain behavior.
+
+Detailed outputs:
+
+- [Overall leaderboard](https://huggingface.co/datasets/berkbirkan/yapay_zeka_turkce_mmlu_liderlik_tablosu)
+- [Per-section results](https://huggingface.co/datasets/berkbirkan/yapay_zeka_turkce_mmlu_bolum_sonuclari)
+- [Model answers](https://huggingface.co/datasets/berkbirkan/yapay_zeka_turkce_mmlu_model_cevaplari)
+- [Hugging Face Job](https://huggingface.co/jobs/berkbirkan/6a6124e113e6ef894d54c3ac)
